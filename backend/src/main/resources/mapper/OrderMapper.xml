@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.camp.mapper.OrderMapper">
+
+    <resultMap id="OrderResultMap" type="com.camp.entity.Order">
+        <id property="id" column="id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="userId" column="user_id"/>
+        <result property="campId" column="camp_id"/>
+        <result property="checkInDate" column="check_in_date"/>
+        <result property="checkOutDate" column="check_out_date"/>
+        <result property="personCount" column="person_count"/>
+        <result property="contactName" column="contact_name"/>
+        <result property="contactPhone" column="contact_phone"/>
+        <result property="totalPrice" column="total_price"/>
+        <result property="itemTotal" column="item_total"/>
+        <result property="orderType" column="order_type"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="userName" column="user_name"/>
+        <result property="campName" column="camp_name"/>
+        <result property="campCoverImage" column="camp_cover_image"/>
+        <result property="campPrice" column="camp_price"/>
+    </resultMap>
+
+    <sql id="orderColumns">
+        o.id, o.order_no, o.user_id, o.camp_id, o.check_in_date, o.check_out_date,
+        o.person_count, o.contact_name, o.contact_phone, o.total_price, o.item_total, o.order_type, o.status, o.remark,
+        o.create_time, o.update_time,
+        u.name as user_name, c.name as camp_name, c.cover_image as camp_cover_image, c.price as camp_price
+    </sql>
+
+    <select id="findById" resultMap="OrderResultMap">
+        SELECT <include refid="orderColumns"/>
+        FROM `order` o
+        LEFT JOIN user u ON o.user_id = u.id
+        LEFT JOIN camp c ON o.camp_id = c.id
+        WHERE o.id = #{id}
+    </select>
+
+    <select id="findDetail" resultMap="OrderResultMap">
+        SELECT <include refid="orderColumns"/>
+        FROM `order` o
+        LEFT JOIN user u ON o.user_id = u.id
+        LEFT JOIN camp c ON o.camp_id = c.id
+        WHERE o.id = #{id}
+          AND o.camp_id IN
+          <foreach item="cid" collection="campIds" open="(" separator="," close=")">
+              #{cid}
+          </foreach>
+    </select>
+
+    <select id="findPageByCampIds" resultMap="OrderResultMap">
+        SELECT <include refid="orderColumns"/>
+        FROM `order` o
+        LEFT JOIN user u ON o.user_id = u.id
+        LEFT JOIN camp c ON o.camp_id = c.id
+        WHERE o.camp_id IN
+          <foreach item="cid" collection="campIds" open="(" separator="," close=")">
+              #{cid}
+          </foreach>
+        <if test="status != null and status != ''">
+            AND o.status = #{status}
+        </if>
+        ORDER BY o.create_time DESC
+    </select>
+
+    <select id="findByUserId" resultMap="OrderResultMap">
+        SELECT <include refid="orderColumns"/>
+        FROM `order` o
+        LEFT JOIN user u ON o.user_id = u.id
+        LEFT JOIN camp c ON o.camp_id = c.id
+        WHERE o.user_id = #{userId}
+        <if test="status != null and status != ''">
+            AND o.status = #{status}
+        </if>
+        ORDER BY o.create_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countByUserId" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM `order` o
+        WHERE o.user_id = #{userId}
+        <if test="status != null and status != ''">
+            AND o.status = #{status}
+        </if>
+    </select>
+
+    <select id="findPage" resultMap="OrderResultMap">
+        SELECT <include refid="orderColumns"/>
+        FROM `order` o
+        LEFT JOIN user u ON o.user_id = u.id
+        LEFT JOIN camp c ON o.camp_id = c.id
+        <where>
+            <if test="status != null and status != ''">
+                AND o.status = #{status}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (o.order_no LIKE CONCAT('%', #{keyword}, '%') OR u.name LIKE CONCAT('%', #{keyword}, '%') OR c.name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY o.create_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countPage" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM `order` o
+        LEFT JOIN user u ON o.user_id = u.id
+        LEFT JOIN camp c ON o.camp_id = c.id
+        <where>
+            <if test="status != null and status != ''">
+                AND o.status = #{status}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (o.order_no LIKE CONCAT('%', #{keyword}, '%') OR u.name LIKE CONCAT('%', #{keyword}, '%') OR c.name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.camp.entity.Order" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `order` (order_no, user_id, camp_id, check_in_date, check_out_date,
+            person_count, contact_name, contact_phone, total_price, item_total, order_type, status, remark)
+        VALUES (#{orderNo}, #{userId}, #{campId}, #{checkInDate}, #{checkOutDate},
+            #{personCount}, #{contactName}, #{contactPhone}, #{totalPrice}, #{itemTotal}, #{orderType}, #{status}, #{remark})
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE `order` SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <select id="monthlyCount" resultType="java.util.Map">
+        SELECT DATE_FORMAT(create_time, '%Y-%m') AS month, COUNT(*) AS count
+        FROM `order`
+        WHERE create_time >= DATE_SUB(CURDATE(), INTERVAL 11 MONTH)
+        GROUP BY DATE_FORMAT(create_time, '%Y-%m')
+        ORDER BY month ASC
+    </select>
+
+    <select id="hotCamps" resultType="java.util.Map">
+        SELECT c.name AS campName, COUNT(o.id) AS orderCount
+        FROM `order` o
+        LEFT JOIN camp c ON o.camp_id = c.id
+        GROUP BY o.camp_id, c.name
+        ORDER BY orderCount DESC
+        LIMIT #{limit}
+    </select>
+</mapper>

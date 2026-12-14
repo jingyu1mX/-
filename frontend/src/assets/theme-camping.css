@@ -1,0 +1,101 @@
+/* =========================================
+ * 露营风主题 - 覆盖 Element Plus CSS 变量
+ * ========================================= */
+
+:root {
+  /* Element Plus 主题色 */
+  --el-color-primary: #5B8C5A;
+  --el-color-primary-light-3: #7FA87A;
+  --el-color-primary-light-5: #9BBE94;
+  --el-color-primary-light-7: #C5D9BE;
+  --el-color-primary-light-9: #EFF4ED;
+  --el-color-primary-dark-2: #2F3E2E;
+
+  --el-color-success: #7FA87A;
+  --el-color-warning: #B08D4F;
+  --el-color-danger: #C0563F;
+  --el-color-error: #C0563F;
+  --el-color-info: #6B7A66;
+
+  /* 露营风自定义变量 */
+  --camp-bg-page: #F7F5F0;
+  --camp-bg-card: #FFFFFF;
+  --camp-bg-sidebar: #2F3E2E;
+  --camp-bg-sidebar-hover: #3C4C39;
+  --camp-text-primary: #2F3E2E;
+  --camp-text-secondary: #6B7A66;
+  --camp-text-muted: #9AA899;
+  --camp-wood: rgba(247, 245, 240, 1);
+  --camp-night-sky: #4C7C93;
+  --camp-warm: #B08D4F;
+}
+
+/* 全局 body */
+body {
+  background: var(--camp-bg-page);
+  color: var(--camp-text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+/* Element Plus 按钮圆角统一 */
+.el-button {
+  border-radius: 6px;
+}
+
+/* 卡片风格 */
+.camp-card {
+  background: var(--camp-bg-card);
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(47, 62, 46, 0.06);
+  border: none;
+}
+
+/* 主按钮反色 */
+.el-button--primary.is-plain {
+  --el-button-bg-color: #EFF4ED;
+  --el-button-text-color: #5B8C5A;
+  --el-button-border-color: #9BBE94;
+}
+
+/* 输入框聚焦 */
+.el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 1px var(--el-color-primary) inset !important;
+}
+
+/* 标签页 */
+.el-tabs__item.is-active {
+  color: var(--el-color-primary);
+  font-weight: 600;
+}
+
+/* 侧边栏菜单选中 */
+.admin-sidebar .el-menu-item.is-active {
+  background: rgba(91, 140, 90, 0.15);
+  color: var(--el-color-primary);
+}
+
+/* 前台 Banner */
+.camp-banner {
+  background: linear-gradient(135deg, #2F3E2E 0%, #4C7C93 60%, #5B8C5A 100%);
+}
+
+/* 星评分 */
+.star-rating .el-rate__icon {
+  font-size: 18px;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F7F5F0;
+}
+::-webkit-scrollbar-thumb {
+  background: #C5D9BE;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9BBE94;
+}

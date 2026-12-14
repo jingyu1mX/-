@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.camp.mapper.CampMapper">
+
+    <resultMap id="CampResultMap" type="com.camp.entity.Camp">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="region" column="region"/>
+        <result property="address" column="address"/>
+        <result property="longitude" column="longitude"/>
+        <result property="latitude" column="latitude"/>
+        <result property="price" column="price"/>
+        <result property="coverImage" column="cover_image"/>
+        <result property="images" column="images"/>
+        <result property="intro" column="intro"/>
+        <result property="facilities" column="facilities"/>
+        <result property="notices" column="notices"/>
+        <result property="priceDesc" column="price_desc"/>
+        <result property="merchantId" column="merchant_id"/>
+        <result property="avgRating" column="avg_rating"/>
+        <result property="favoriteCount" column="favorite_count"/>
+        <result property="commentCount" column="comment_count"/>
+        <result property="status" column="status"/>
+        <result property="views" column="views"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="categoryName" column="category_name"/>
+    </resultMap>
+
+    <sql id="campColumns">
+        c.id, c.name, c.category_id, c.region, c.address, c.longitude, c.latitude,
+        c.price, c.cover_image, c.images, c.intro, c.facilities, c.notices, c.price_desc,
+        c.merchant_id, c.avg_rating, c.favorite_count, c.comment_count,
+        c.status, c.views, c.create_time, c.update_time, cat.name as category_name
+    </sql>
+
+    <select id="findById" resultMap="CampResultMap">
+        SELECT <include refid="campColumns"/>
+        FROM camp c
+        LEFT JOIN category cat ON c.category_id = cat.id
+        WHERE c.id = #{id}
+    </select>
+
+    <select id="findList" resultMap="CampResultMap">
+        SELECT <include refid="campColumns"/>
+        FROM camp c
+        LEFT JOIN category cat ON c.category_id = cat.id
+        <where>
+            c.status = 1
+            <if test="keyword != null and keyword != ''">
+                AND (c.name LIKE CONCAT('%', #{keyword}, '%') OR c.address LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="region != null and region != ''">
+                AND c.region = #{region}
+            </if>
+            <if test="categoryId != null">
+                AND c.category_id = #{categoryId}
+            </if>
+        </where>
+        ORDER BY c.views DESC, c.create_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countList" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM camp c
+        <where>
+            c.status = 1
+            <if test="keyword != null and keyword != ''">
+                AND (c.name LIKE CONCAT('%', #{keyword}, '%') OR c.address LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="region != null and region != ''">
+                AND c.region = #{region}
+            </if>
+            <if test="categoryId != null">
+                AND c.category_id = #{categoryId}
+            </if>
+        </where>
+    </select>
+
+    <select id="findHot" resultMap="CampResultMap">
+        SELECT <include refid="campColumns"/>
+        FROM camp c
+        LEFT JOIN category cat ON c.category_id = cat.id
+        WHERE c.status = 1
+        ORDER BY c.views DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findAllRegions" resultType="java.lang.String">
+        SELECT DISTINCT region FROM camp WHERE region IS NOT NULL AND region != '' AND status = 1
+    </select>
+
+    <select id="findAll" resultMap="CampResultMap">
+        SELECT <include refid="campColumns"/>
+        FROM camp c
+        LEFT JOIN category cat ON c.category_id = cat.id
+        ORDER BY c.create_time DESC
+    </select>
+
+    <insert id="insert" parameterType="com.camp.entity.Camp" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO camp (name, category_id, region, address, longitude, latitude, price,
+            cover_image, images, intro, facilities, notices, price_desc, merchant_id, status, views)
+        VALUES (#{name}, #{categoryId}, #{region}, #{address}, #{longitude}, #{latitude}, #{price},
+            #{coverImage}, #{images}, #{intro}, #{facilities}, #{notices}, #{priceDesc}, #{merchantId}, #{status}, 0)
+    </insert>
+
+    <update id="update" parameterType="com.camp.entity.Camp">
+        UPDATE camp SET
+            name = #{name},
+            category_id = #{categoryId},
+            region = #{region},
+            address = #{address},
+            longitude = #{longitude},
+            latitude = #{latitude},
+            price = #{price},
+            cover_image = #{coverImage},
+            images = #{images},
+            intro = #{intro},
+            facilities = #{facilities},
+            notices = #{notices},
+            price_desc = #{priceDesc},
+            merchant_id = #{merchantId},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM camp WHERE id = #{id}
+    </delete>
+
+    <update id="updateStatus">
+        UPDATE camp SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="incrementViews">
+        UPDATE camp SET views = views + 1 WHERE id = #{id}
+    </update>
+
+    <update id="incFavoriteCount">
+        UPDATE camp SET favorite_count = GREATEST(COALESCE(favorite_count, 0) + #{delta}, 0) WHERE id = #{id}
+    </update>
+
+    <update id="incCommentCount">
+        UPDATE camp SET comment_count = GREATEST(COALESCE(comment_count, 0) + #{delta}, 0) WHERE id = #{id}
+    </update>
+</mapper>

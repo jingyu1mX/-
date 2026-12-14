@@ -1,0 +1,51 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/camp_system?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 131730
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  web:
+    resources:
+      static-locations: classpath:/static/
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.camp.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# JWT 配置
+camp:
+  jwt:
+    secret: campSecretKey2026CampReservationSystemB2CPlatformJwtToken
+    expire: 86400000
+  upload:
+    path: ./src/main/resources/static/uploads/
+  ai:
+    # 豆包方舟 API Key；留空则自动读取环境变量 Duo Bao_apikey
+    api-key:
+    # 豆包方舟「接入点 Endpoint ID」，格式如 ep-2024xxxxxx-xxxxx
+    # 留空时智能客服走本地降级回复（不调用大模型）
+    model:
+
+logging:
+  level:
+    com.camp.mapper: debug
+    com.camp.service: info
+    com.camp.controller: info

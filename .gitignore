@@ -1,0 +1,37 @@
+# ===== 依赖与构建产物 =====
+node_modules/
+target/
+dist/
+build/
+out/
+
+# ===== IDE / 编辑器 =====
+.idea/workspace.xml
+.idea/shelf/
+.idea/httpRequests/
+.idea/libraries/
+.vscode/
+*.iml
+
+# ===== 日志 =====
+*.log
+run.err.log
+backend/run.log
+backend/run.err.log
+
+# ===== 测试产物 =====
+frontend/test-results/
+frontend/playwright-report/
+frontend/playwright/.cache/
+
+# ===== 系统 / 临时 =====
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.swp
+
+# ===== 环境变量与密钥（如有）=====
+.env
+.env.local
+*.pem
